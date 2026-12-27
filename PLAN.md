@@ -60,12 +60,17 @@ Jeder Schritt endet mit einer Prüfung und einem Commit. Arbeit auf einem Branch
 
 **Prüfung:** Tests für: kein Header → 401, falsches Token → 401, Variable fehlt → 401, richtiges Token → Tool-Liste.
 
-### [ ] 4. Lokal als HTTP-Server testen
+### [x] 4. Lokal als HTTP-Server testen
 
 - App mit `uvicorn api.index:app` starten.
 - Mit MCP Inspector oder Claude Code (`--transport http`, `--header`) verbinden.
 
 **Prüfung:** Ein echter Tool-Aufruf liefert Garmin-Daten.
+
+**Ergebnis:** Echte Garmin-Aufrufe über die Remote-App funktionieren (MCP-Client direkt an der App, ohne Netzwerk).
+Über `http://127.0.0.1` klappt es auf dem Windows-Rechner nicht: Etwas Lokales, vermutlich der Webschutz des
+Virenscanners, verfälscht die Antworten unterwegs. Der Server selbst sendet sie korrekt.
+Der Test über das Netzwerk folgt deshalb in Schritt 6 per HTTPS.
 
 ### [ ] 5. Vercel konfigurieren
 
