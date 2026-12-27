@@ -4,7 +4,7 @@ from unittest import mock
 
 from starlette.testclient import TestClient
 
-from api.index import create_app
+from asgi import create_app
 
 TOKEN = "t" * 43
 HEADERS = {"Accept": "application/json, text/event-stream"}

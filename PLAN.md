@@ -20,8 +20,7 @@ garmin-mcp/
 │   ├── client.py          # Token, API-Aufrufe
 │   └── tools.py           # MCP-Instanz und alle Tools
 ├── garmin_mcp_server.py   # lokal (stdio), Pfad bleibt gleich
-├── api/
-│   └── index.py           # remote (HTTP + Token-Prüfung)
+├── asgi.py                # remote (HTTP + Token-Prüfung), von Vercel automatisch erkannt
 ├── tests/
 │   └── test_remote.py
 ├── .python-version
@@ -51,7 +50,7 @@ Jeder Schritt endet mit einer Prüfung und einem Commit. Arbeit auf einem Branch
 
 ### [x] 3. Remote-Einstieg mit Token-Prüfung
 
-- `api/index.py`: `mcp.streamable_http_app(stateless_http=True, json_response=True, ...)`, Endpunkt `/mcp`.
+- `asgi.py`: `mcp.streamable_http_app(stateless_http=True, json_response=True, ...)`, Endpunkt `/mcp`.
 - Host-Prüfung des SDK passend einstellen. Der Standard (`host="127.0.0.1"`) ist für lokalen Betrieb gedacht
   und kann Anfragen an die Vercel-Domain ablehnen.
 - ASGI-Middleware: Token mit `hmac.compare_digest` vergleichen, sonst 401.
@@ -62,7 +61,7 @@ Jeder Schritt endet mit einer Prüfung und einem Commit. Arbeit auf einem Branch
 
 ### [x] 4. Lokal als HTTP-Server testen
 
-- App mit `uvicorn api.index:app` starten.
+- App mit `uvicorn asgi:app` starten.
 - Mit MCP Inspector oder Claude Code (`--transport http`, `--header`) verbinden.
 
 **Prüfung:** Ein echter Tool-Aufruf liefert Garmin-Daten.
@@ -72,13 +71,15 @@ Jeder Schritt endet mit einer Prüfung und einem Commit. Arbeit auf einem Branch
 Virenscanners, verfälscht die Antworten unterwegs. Der Server selbst sendet sie korrekt.
 Der Test über das Netzwerk folgt deshalb in Schritt 6 per HTTPS.
 
-### [ ] 5. Vercel konfigurieren
+### [x] 5. Vercel konfigurieren
 
-- `vercel.json`: alle Pfade auf `api/index.py` leiten, Region Frankfurt (`fra1`).
+- Einstieg ist `asgi.py` im Projektstamm statt `api/index.py`: Das `api/`-Verzeichnis empfiehlt Vercel nur noch
+  für Bestandsprojekte. Eine Pfad-Umleitung ist so nicht nötig.
+- `vercel.json`: Framework `python`, Region Frankfurt (`fra1`), Tests und Doku nicht im Bundle.
 - `.python-version`: `3.12`.
-- `.vercelignore`: `.venv`, Tests, lokale Dateien.
+- `.gitignore`: `.vercel`.
 
-**Prüfung:** `vercel build` läuft durch.
+**Prüfung:** `vercel build` läuft durch (unter Linux/WSL; unter Windows fehlt der CLI das Recht für Symlinks).
 
 ### [ ] 6. Deployen (teilweise durch dich)
 

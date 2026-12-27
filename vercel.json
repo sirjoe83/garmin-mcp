@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "python",
+  "regions": ["fra1"],
+  "functions": {
+    "asgi.py": {
+      "excludeFiles": "{tests/**,*.md}"
+    }
+  }
+}
