@@ -80,7 +80,7 @@ Datumsangaben: `YYYY-MM-DD`, `today` oder `yesterday`.
   Betriebssystems (`pip install -r requirements.txt` installiert ihn). Hilft das nicht, exportiere das
   Root-Zertifikat der Inspektion als `.pem` und setze in der `env`-Sektion der Claude-Konfiguration
   `"REQUESTS_CA_BUNDLE": "C:/Pfad/zum/zertifikat.pem"`.
-- **Änderungen am Server:** Nach jeder Änderung an `garmin_mcp_server.py` Claude Desktop über das Symbol im
+- **Änderungen am Server:** Nach jeder Änderung an `garmin_mcp_server.py` oder `garmin_core/` Claude Desktop über das Symbol im
   Infobereich vollständig beenden und neu starten.
 - **Log:** Windows `%APPDATA%\Claude\logs\mcp-server-garmin.log`, macOS `~/Library/Logs/Claude/mcp-server-garmin.log`.
 
