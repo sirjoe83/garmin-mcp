@@ -49,7 +49,7 @@ Jeder Schritt endet mit einer Prüfung und einem Commit. Arbeit auf einem Branch
 
 **Prüfung:** Lokal unverändert; Datumslogik mit gesetzter Zeitzone getestet.
 
-### [ ] 3. Remote-Einstieg mit Token-Prüfung
+### [x] 3. Remote-Einstieg mit Token-Prüfung
 
 - `api/index.py`: `mcp.streamable_http_app(stateless_http=True, json_response=True, ...)`, Endpunkt `/mcp`.
 - Host-Prüfung des SDK passend einstellen. Der Standard (`host="127.0.0.1"`) ist für lokalen Betrieb gedacht
