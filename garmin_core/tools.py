@@ -4,23 +4,21 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import sys
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from garmin_personal_api import GarminPersonalApiError, HttpError
+from mcp.server.mcpserver import MCPServer
 
 from .client import call
-
-try:  # mcp >= 2.0: FastMCP wurde in MCPServer umbenannt
-    from mcp.server.mcpserver import MCPServer as _Server
-except ImportError:  # mcp 1.x
-    from mcp.server.fastmcp import FastMCP as _Server
 
 # stdio-Server: stdout gehört dem MCP-Protokoll, Logs müssen nach stderr.
 logging.basicConfig(stream=sys.stderr, level=logging.WARNING)
 
-mcp = _Server("garmin")
+mcp = MCPServer("garmin")
 
 MAX_CHARS = 20_000  # grobe Obergrenze pro Antwort, damit der Kontext nicht explodiert
 MAX_LIST_ITEMS = 60  # längere Listen (z. B. Herzfrequenz im Minutentakt) werden ausgedünnt
@@ -29,13 +27,20 @@ MAX_LIST_ITEMS = 60  # längere Listen (z. B. Herzfrequenz im Minutentakt) werde
 # --------------------------------------------------------------------------- #
 # Hilfsfunktionen
 # --------------------------------------------------------------------------- #
+def _today() -> date:
+    """Heutiges Datum in GARMIN_TIMEZONE (z. B. 'Europe/Zurich'), sonst nach Systemzeit.
+    Nötig auf Servern, die in UTC laufen."""
+    name = os.environ.get("GARMIN_TIMEZONE")
+    return datetime.now(ZoneInfo(name) if name else None).date()
+
+
 def _d(value: str) -> str:
     """Akzeptiert YYYY-MM-DD sowie 'today' / 'yesterday' und validiert das Format."""
     v = value.strip().lower()
     if v == "today":
-        return date.today().isoformat()
+        return _today().isoformat()
     if v == "yesterday":
-        return (date.today() - timedelta(days=1)).isoformat()
+        return (_today() - timedelta(days=1)).isoformat()
     try:
         return date.fromisoformat(v).isoformat()
     except ValueError:

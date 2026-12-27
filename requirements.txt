@@ -1,3 +1,4 @@
 garmin-connect-personal-api-python>=1.0.0
-mcp>=1.2
+mcp>=2,<3
 truststore>=0.9
+tzdata

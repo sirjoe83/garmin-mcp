@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import threading
 from typing import Any
 
@@ -11,12 +12,16 @@ from garmin_personal_api import (
     PersonalApiAuthenticator,
     resolve_api_key,
 )
+from garmin_personal_api.constants import DEFAULT_BEARER_TOKEN_CACHE_FILE
 
 # --------------------------------------------------------------------------- #
 # Authentifizierung: API-Key -> Bearer-Token (24 h gültig, kein Refresh-Token)
 # --------------------------------------------------------------------------- #
 _lock = threading.Lock()
-_auth = PersonalApiAuthenticator()
+# Auf Vercel ist nur /tmp beschreibbar, deshalb ist der Cache-Pfad einstellbar.
+_auth = PersonalApiAuthenticator(
+    bearer_token_cache_file=os.environ.get("GARMIN_TOKEN_CACHE_FILE") or DEFAULT_BEARER_TOKEN_CACHE_FILE
+)
 _client: GarminPersonalApiClient | None = None
 
 

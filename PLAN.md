@@ -40,7 +40,7 @@ Jeder Schritt endet mit einer Prüfung und einem Commit. Arbeit auf einem Branch
 
 **Prüfung:** Lokaler Server listet dieselben Tools wie vorher; ein echter Aufruf in Claude funktioniert.
 
-### [ ] 2. Kern für den Serverbetrieb vorbereiten
+### [x] 2. Kern für den Serverbetrieb vorbereiten
 
 - Pfad des Token-Caches per `GARMIN_TOKEN_CACHE_FILE` einstellbar (`PersonalApiAuthenticator` hat dafür
   den Parameter `bearer_token_cache_file`). Ohne Variable bleibt der bisherige Pfad.
