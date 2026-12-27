@@ -1,9 +1,20 @@
 # Garmin MCP-Server
 
-Lokaler, **nur lesender** MCP-Server für die [Garmin Connect Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-faq/).
+**Nur lesender** MCP-Server für die [Garmin Connect Personal API](https://developer.garmin.com/gc-developer-program/personal/personal-faq/).
 Er nutzt den offiziellen Garmin-Client (`garmin-connect-personal-api-python`) und stellt deine Daten als Tools für Claude bereit.
 
-## Einrichtung
+Es gibt zwei Varianten mit denselben Tools:
+
+| Variante | Einstieg | Wofür |
+| --- | --- | --- |
+| Lokal (stdio) | `garmin_mcp_server.py` | Claude Desktop und Claude Code auf deinem Rechner |
+| Remote (HTTPS, Vercel) | `asgi.py` | zusätzlich claude.ai und Handy, ohne laufenden Rechner |
+
+Die gemeinsame Logik liegt in `garmin_core/`.
+
+## Lokaler Server
+
+### Einrichtung
 
 1. **Python 3.12+** und eine virtuelle Umgebung:
 
@@ -25,7 +36,7 @@ Er nutzt den offiziellen Garmin-Client (`garmin-connect-personal-api-python`) un
 
    Den Key nie in Code oder Git-Repo ablegen.
 
-## In Claude Desktop einbinden
+### In Claude Desktop einbinden
 
 In `claude_desktop_config.json` (Einstellungen → Entwickler → Konfiguration bearbeiten):
 
@@ -48,6 +59,50 @@ Für Claude Code:
 ```bash
 claude mcp add garmin -- /ABSOLUTER/PFAD/.venv/bin/python /ABSOLUTER/PFAD/garmin_mcp_server.py
 ```
+
+## Remote-Server auf Vercel
+
+Nur für den eigenen Gebrauch: Jede Anfrage braucht den Header `Authorization: Bearer <MCP_AUTH_TOKEN>`,
+sonst antwortet der Server mit 401. Wer das Token kennt, kann alle deine Garmin-Daten lesen.
+
+### Deployen
+
+1. Ein Token erzeugen und im Passwortmanager speichern:
+
+   ```bash
+   python -c "import secrets; print(secrets.token_urlsafe(32))"
+   ```
+
+2. Auf vercel.com das GitHub-Repo importieren. Framework und Region stehen in `vercel.json`.
+3. Vor dem ersten Deploy diese Environment-Variablen für **Production** setzen:
+
+   | Variable | Wert | Sensitive |
+   | --- | --- | --- |
+   | `GARMIN_PERSONAL_API_KEY` | dein Garmin-Key | ja |
+   | `MCP_AUTH_TOKEN` | das Token aus Schritt 1 (mind. 32 Zeichen) | ja |
+   | `GARMIN_TOKEN_CACHE_FILE` | `/tmp/garmin-token.json` (auf Vercel ist nur `/tmp` beschreibbar) | nein |
+   | `GARMIN_TIMEZONE` | z. B. `Europe/Zurich` (Vercel läuft in UTC) | nein |
+
+4. Deployen. Danach deployt jeder Push auf `main` automatisch.
+
+### In Claude einbinden
+
+- **claude.ai** (gilt auch für Desktop- und Handy-App): Einstellungen → Connectors → Custom Connector,
+  URL `https://<projekt>.vercel.app/mcp`, ohne OAuth, Request-Header `Authorization` mit dem Wert `Bearer <token>`.
+  Die Anmeldung lässt sich nachträglich nicht ändern; dafür den Connector neu anlegen.
+- **Claude Code:**
+
+  ```bash
+  claude mcp add --transport http garmin-remote https://<projekt>.vercel.app/mcp --header "Authorization: Bearer <token>"
+  ```
+
+### Wartung und Sicherheit
+
+- **Garmin-Key läuft ab:** neuen Key in Vercel eintragen und neu deployen.
+- **MCP-Token wechseln:** neu erzeugen, in Vercel ersetzen, neu deployen, Connector in Claude neu anlegen.
+- **Konten schützen:** Wer auf `main` pushen oder in Vercel deployen kann, kommt an die Secrets.
+  Deshalb bei GitHub und Vercel die Zwei-Faktor-Authentisierung aktivieren.
+- **Token-Cache:** Jede neue Instanz holt ein eigenes Garmin-Token. Ob Garmin das begrenzt, ist nicht bekannt.
 
 ## Tools
 
@@ -73,6 +128,12 @@ Datumsangaben: `YYYY-MM-DD`, `today` oder `yesterday`.
   Antworten auf ca. 20 000 Zeichen begrenzt. Mit `full=true` bekommt Claude die Rohdaten.
 - **Fehler** (abgelaufener Key, ungültiges Datum, API-Fehler) kommen als lesbarer Text zurück, nicht als Absturz.
 
+## Tests
+
+```bash
+python -m unittest discover -s tests -t .
+```
+
 ## Fehlerbehebung
 
 - **`unable to get local issuer certificate` / SSL-Fehler:** Meist inspiziert ein Antivirenprogramm oder
@@ -82,6 +143,8 @@ Datumsangaben: `YYYY-MM-DD`, `today` oder `yesterday`.
   `"REQUESTS_CA_BUNDLE": "C:/Pfad/zum/zertifikat.pem"`.
 - **Änderungen am Server:** Nach jeder Änderung an `garmin_mcp_server.py` oder `garmin_core/` Claude Desktop über das Symbol im
   Infobereich vollständig beenden und neu starten.
+- **Remote-Server antwortet mit 401:** Token in Claude und `MCP_AUTH_TOKEN` in Vercel stimmen nicht überein,
+  oder die Variable fehlt bzw. ist zu kurz (siehe Vercel-Logs).
 - **Log:** Windows `%APPDATA%\Claude\logs\mcp-server-garmin.log`, macOS `~/Library/Logs/Claude/mcp-server-garmin.log`.
 
 ## Nicht enthalten
